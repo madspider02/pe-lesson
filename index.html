@@ -1,10 +1,773 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>用 AI 設計體育課</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbxjyGSJl3xXUUl0V4YwA5RCCNviUDtivigTRvdqDc99qbGojMUi6-wpYK02yG2cnaKOUg/exec">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="上傳 AI 輔助構思的教學活動，分享你的設計心得與調整。">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://script.google.com https://script.googleusercontent.com; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' blob: data:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>上傳教學活動｜AI 教學活動共創</title>
+  <script>
+    // 將 Google Apps Script 部署為網頁應用程式後，把 /exec 網址填在這裡。
+    const GOOGLE_WEB_APP_URL = "";
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f4f7f3;
+      --white: #fff;
+      --ink: #172e26;
+      --muted: #52665d;
+      --green: #184a3c;
+      --green-dark: #11372c;
+      --mint: #e7f1e8;
+      --line: #d4ded6;
+      --soft-line: #e6ede7;
+      --error: #8b3027;
+      --radius: 22px;
+      --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
+      --serif: "Noto Serif TC", "Songti TC", "Noto Serif CJK TC", var(--sans);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--background); color: var(--ink); font: 1rem/1.65 var(--sans); }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .58; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #337961; outline-offset: 4px; }
+    h1, h2, p, figure { margin: 0; }
+    .shell { max-width: 1136px; padding-inline: 24px; margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--line); background: var(--white); }
+    .masthead-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; font-size: 1.04rem; text-decoration: none; }
+    .brand-mark { width: 35px; height: 35px; border-radius: 11px; background: var(--green); position: relative; flex: none; }
+    .brand-mark::before, .brand-mark::after { content: ""; position: absolute; width: 15px; height: 13px; border: 1.5px solid #fff; border-radius: 2px; }
+    .brand-mark::before { left: 8px; top: 9px; opacity: .55; }
+    .brand-mark::after { left: 12px; top: 13px; background: var(--green); }
+    .nav { display: flex; align-items: center; gap: 4px; }
+    .nav a {
+      padding: 8px 14px; border-radius: 999px; font-size: .94rem; font-weight: 650;
+      text-decoration: none; color: var(--muted); white-space: nowrap;
+    }
+    .nav a:hover, .nav a[aria-current="page"] { color: var(--green-dark); background: var(--mint); }
+    main { padding-block: 42px 64px; }
+    .intro { margin-bottom: 28px; }
+    .intro h1 {
+      font: 800 clamp(2rem, 4.5vw, 3.35rem)/1.23 var(--serif);
+      letter-spacing: .015em; margin-bottom: 12px; text-wrap: balance;
+    }
+    .intro p { color: var(--muted); font-size: 1.05rem; max-width: 52ch; }
+    .setup-notice {
+      width: fit-content; padding: 8px 12px; margin-bottom: 18px; border-radius: 8px;
+      color: #614915; background: #fbefd6; font-size: .89rem;
+    }
+    .form-card, .empty-card, .success-card {
+      background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: 0 10px 30px #23412c08;
+    }
+    .form-card { padding: clamp(16px, 3.6vw, 34px); }
+    .form-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: clamp(22px, 4vw, 44px); }
+    .section-title { color: var(--ink); display: block; font-weight: 750; font-size: 1.05rem; }
+    .help { color: var(--muted); font-size: .91rem; line-height: 1.55; }
+    .media-help { margin-block: 4px 14px; }
+    .dropzone {
+      min-height: 306px; display: grid; place-items: center; text-align: center;
+      border: 1.5px dashed #9bb8a4; background: #f4f9f4; border-radius: 15px;
+      padding: 16px; transition: background 120ms ease, border-color 120ms ease;
+    }
+    .dropzone.dragging { border-color: var(--green); background: var(--mint); }
+    .drop-inner { display: grid; justify-items: center; gap: 10px; }
+    .picture-mark {
+      display: block; position: relative; width: 58px; height: 58px; margin-bottom: 3px;
+      border-radius: 18px; background: #e3efe4;
+    }
+    .picture-mark::before {
+      content: ""; position: absolute; width: 27px; height: 21px; inset: 18px auto auto 15px;
+      border: 2px solid #426f57; border-radius: 4px;
+    }
+    .picture-mark::after {
+      content: ""; position: absolute; width: 11px; height: 11px; inset: 26px auto auto 23px;
+      border: solid #426f57; border-width: 2px 0 0 2px; transform: rotate(45deg); border-radius: 1px;
+    }
+    .chosen-image { display: grid; width: 100%; justify-items: center; gap: 12px; }
+    .chosen-image img {
+      display: block; width: 100%; height: 240px; object-fit: contain; border-radius: 9px;
+      background: var(--white);
+    }
+    .chosen-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .feedback { margin-top: 8px; overflow-wrap: anywhere; }
+    .feedback[data-error="true"], .error { color: var(--error); }
+    .details { display: grid; align-content: start; gap: 18px; }
+    .field { min-width: 0; }
+    .field-label { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; font-weight: 700; }
+    .optional { color: var(--muted); font-size: .8rem; font-weight: 500; }
+    .field input, .field textarea {
+      display: block; width: 100%; color: var(--ink); background: var(--white);
+      border: 1px solid #aebfb3; border-radius: 10px; padding: 10px 12px;
+    }
+    input::placeholder, textarea::placeholder { color: #65786e; opacity: 1; }
+    textarea { min-height: 134px; resize: vertical; }
+    .field .help { margin-bottom: 8px; }
+    .count { margin-top: 4px; text-align: end; color: var(--muted); font-size: .82rem; }
+    .form-bottom {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 18px;
+      border-top: 1px solid var(--soft-line); margin-top: 23px; padding-top: 20px;
+    }
+    .consent { display: flex; align-items: flex-start; gap: 9px; width: fit-content; font-size: .95rem; }
+    .consent input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--green); flex: none; }
+    .consent-copy .help { margin: 4px 0 0 27px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--white); color: var(--green-dark); font-weight: 700; font-size: .93rem;
+      text-decoration: none; text-align: center; white-space: nowrap;
+    }
+    .button:hover:not(:disabled) { background: var(--mint); }
+    .button.primary { background: var(--green); color: var(--white); border-color: var(--green); }
+    .button.primary:hover:not(:disabled) { background: var(--green-dark); }
+    .button.subtle { border-color: transparent; background: transparent; }
+    .button.subtle:hover:not(:disabled) { background: var(--mint); }
+    .form-error { font-size: .94rem; margin-top: 14px; }
+    .success-card {
+      padding: 26px 30px; margin-bottom: 16px; background: #f9fdf9; border-color: #b9cfbd;
+    }
+    .success-card h2 { font-size: 1.28rem; }
+    .success-card p { margin-block: 5px 15px; color: var(--muted); }
+    .success-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .gallery-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .gallery-toolbar p { color: var(--muted); font-size: .94rem; }
+    .gallery-toolbar p[data-error="true"] { color: var(--error); }
+    .empty-card { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .empty-card h2 { color: var(--ink); font-size: 1.2rem; margin-bottom: 5px; }
+    .empty-card .button { margin-top: 16px; }
+    .works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .work-card {
+      display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 17px; padding: 0; background: var(--white);
+      color: var(--ink); text-align: start; box-shadow: 0 5px 12px #23412c08;
+    }
+    .work-card:hover { border-color: #74a088; }
+    .card-image { display: grid; place-items: center; aspect-ratio: 16 / 10; width: 100%; background: #eaf1eb; }
+    .card-image img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+    .card-copy { display: grid; width: 100%; gap: 7px; padding: 17px 18px; overflow-wrap: anywhere; }
+    .card-title { font-size: 1.15rem; font-weight: 800; line-height: 1.38; }
+    .card-author { color: var(--muted); font-size: .85rem; }
+    .card-reflection {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+      font-size: .94rem; color: var(--muted); white-space: pre-line;
+    }
+    .card-open { margin: auto 18px 16px; color: var(--green); font-weight: 750; font-size: .89rem; }
+    .more-row { margin-top: 20px; text-align: center; }
+    .dialog {
+      width: min(880px, calc(100% - 26px)); max-height: calc(100% - 26px); padding: 0;
+      border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--white);
+    }
+    .dialog::backdrop { background: #0a241bcc; }
+    .dialog-head { padding: 18px 22px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .dialog-title { font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.35; overflow-wrap: anywhere; }
+    .dialog-head .help { margin-top: 3px; overflow-wrap: anywhere; }
+    .dialog-art { background: #edf4ee; text-align: center; }
+    .dialog-art img { display: block; width: 100%; max-height: 66vh; object-fit: contain; }
+    .dialog-art .help { padding: 7px 16px; }
+    .dialog-text { padding: 19px 22px 24px; }
+    .dialog-text h3 { margin: 0 0 7px; font-size: .98rem; }
+    .dialog-text p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 790px) {
+      .works { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { gap: 20px; }
+    }
+    @media (max-width: 620px) {
+      main { padding-block: 27px 44px; }
+      .shell { padding-inline: 15px; }
+      .masthead-inner { min-height: 62px; }
+      .brand { gap: 7px; font-size: .9rem; }
+      .brand-mark { zoom: .86; }
+      .nav a { padding: 6px 8px; font-size: .86rem; }
+      .form-grid, .works { grid-template-columns: 1fr; }
+      .dropzone { min-height: 192px; }
+      .chosen-image img { height: 200px; }
+      .form-bottom { flex-direction: column; gap: 14px; }
+      .form-bottom .primary { width: 100%; }
+      .intro p { font-size: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
 </head>
-<body><p><a href="https://script.google.com/macros/s/AKfycbxjyGSJl3xXUUl0V4YwA5RCCNviUDtivigTRvdqDc99qbGojMUi6-wpYK02yG2cnaKOUg/exec">開啟「用 AI 設計體育課」</a></p></body>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a href="#submit" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>AI 教學活動共創</span>
+      </a>
+      <nav class="nav" aria-label="網站導覽">
+        <a href="#submit" id="submit-nav" aria-current="page">上傳作品</a>
+        <a href="#gallery" id="gallery-nav">作品牆</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="submit-view" aria-labelledby="submit-heading">
+      <div class="intro">
+        <h1 id="submit-heading">上傳你的教學活動</h1>
+        <p>放上一張活動成果圖，分享 AI 怎麼幫你構思，以及你為課堂做了哪些調整。</p>
+      </div>
+      <p id="setup-notice" class="setup-notice" hidden>預覽模式。連接 Google 後即可開始收件。</p>
+      <div id="success-card" class="success-card" hidden>
+        <h2 id="success-heading" tabindex="-1">作品已上傳</h2>
+        <p id="success-copy"></p>
+        <div class="success-actions">
+          <a href="#gallery" class="button primary">前往作品牆</a>
+          <button id="new-work" type="button" class="button">再上傳一件</button>
+        </div>
+      </div>
+      <form id="upload-form" class="form-card">
+        <fieldset id="form-fields" class="form-fields">
+          <div class="form-grid">
+            <section aria-labelledby="picture-heading">
+              <h2 id="picture-heading" class="section-title">活動圖片</h2>
+              <p id="format-help" class="help media-help">選擇 1 張 JPG、PNG 或 WebP，檔案上限 20 MB。</p>
+              <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+              <div class="dropzone" id="dropzone">
+                <div class="drop-inner" id="drop-inner">
+                  <span class="picture-mark" aria-hidden="true"></span>
+                  <button id="choose-file" type="button" class="button" aria-describedby="format-help">選擇圖片</button>
+                  <p class="help">也可以把圖片拖到這裡</p>
+                </div>
+                <div class="chosen-image" id="chosen-image" hidden>
+                  <img id="image-preview" alt="待上傳的活動圖片">
+                  <div class="chosen-controls">
+                    <button id="change-file" type="button" class="button">更換圖片</button>
+                    <button id="remove-file" type="button" class="button subtle">移除</button>
+                  </div>
+                </div>
+              </div>
+              <p id="image-feedback" class="help feedback" role="status" hidden></p>
+            </section>
+            <div class="details">
+              <div class="field">
+                <label for="activity-title" class="field-label">活動名稱</label>
+                <input id="activity-title" maxlength="80" autocomplete="off" required placeholder="例：用校園植物練習觀察與分類">
+              </div>
+              <div class="field">
+                <label for="activity-author" class="field-label">小組／暱稱 <span class="optional">選填</span></label>
+                <input id="activity-author" maxlength="40" autocomplete="off" placeholder="例：第二組">
+              </div>
+              <div class="field">
+                <label for="reflection" class="field-label">AI 在這次設計中怎麼幫到你？</label>
+                <p id="reflection-help" class="help">寫下 AI 提供的點子，以及你怎麼採納或調整。</p>
+                <textarea id="reflection" maxlength="1200" aria-describedby="reflection-help" required placeholder="例：AI 建議讓學生分組找植物。我加入圖卡和校園地圖，讓學生有線索可以開始找。"></textarea>
+                <p id="reflection-count" class="count" aria-hidden="true">0 / 1,200</p>
+              </div>
+            </div>
+          </div>
+          <div class="form-bottom">
+            <div class="consent-copy">
+              <label class="consent" for="publish">
+                <input id="publish" type="checkbox" required aria-describedby="public-help">
+                <span>我同意將圖片與心得公開展示於作品牆。</span>
+              </label>
+              <p id="public-help" class="help">請避開學生姓名、臉部照片等可辨識個資。</p>
+            </div>
+            <button id="send-work" class="button primary" type="submit" disabled>上傳並公開</button>
+          </div>
+        </fieldset>
+        <p id="form-error" class="error form-error" role="alert" hidden></p>
+        <p id="send-status" class="help form-error" role="status" hidden></p>
+      </form>
+      <noscript>請啟用 JavaScript 才能上傳圖片及瀏覽作品。</noscript>
+    </section>
+
+    <section id="gallery-view" aria-labelledby="gallery-heading" hidden>
+      <div class="intro">
+        <h1 id="gallery-heading">教學活動作品牆</h1>
+        <p>看看同學怎麼把 AI 的建議變成自己的教學活動。點選作品可看大圖和完整心得。</p>
+      </div>
+      <div class="gallery-toolbar">
+        <p id="gallery-summary" role="status"></p>
+        <button id="refresh-gallery" type="button" class="button">更新作品</button>
+      </div>
+      <div id="gallery-empty" class="empty-card" hidden>
+        <h2 id="empty-title"></h2>
+        <p id="empty-copy"></p>
+        <a href="#submit" id="empty-link" class="button" hidden>上傳作品</a>
+      </div>
+      <div id="works" class="works" aria-label="已公開作品"></div>
+      <div id="more-row" class="more-row" hidden>
+        <button id="load-more" type="button" class="button">載入更多作品</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="work-dialog" class="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="dialog-title" class="dialog-title"></h2>
+        <p id="dialog-author" class="help" hidden></p>
+      </div>
+      <button id="close-dialog" type="button" class="button">關閉</button>
+    </div>
+    <figure class="dialog-art">
+      <img id="dialog-image" alt="">
+      <figcaption id="dialog-status" class="help" role="status" hidden></figcaption>
+    </figure>
+    <div class="dialog-text">
+      <h3>AI 的協助與我的調整</h3>
+      <p id="dialog-reflection"></p>
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const MAX_SOURCE = 20000000;
+    const MAX_IMAGE = 1600000;
+    const MAX_THUMB = 30000;
+    const FORMATS = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const deployedUrl = /^https:\/\/script\.google\.com\/(?:macros|a\/macros\/[A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/;
+    const apiUrl = deployedUrl.test(GOOGLE_WEB_APP_URL.trim())
+      ? GOOGLE_WEB_APP_URL.trim() : "";
+    const transportError = "目前無法連線到 Google。請稍候重試，或請講師確認部署設定。";
+
+    const byId = (id) => document.getElementById(id);
+    const form = byId("upload-form");
+    const fileInput = byId("file-input");
+    const reflection = byId("reflection");
+    const titleField = byId("activity-title");
+    const submitButton = byId("send-work");
+    const dropzone = byId("dropzone");
+    const dialog = byId("work-dialog");
+    let currentPhoto = null;
+    let selection = 0;
+    let preparation = false;
+    let uploading = false;
+    let pending = null;
+    let galleryCursor = null;
+    let galleryBusy = false;
+    let activeWork = 0;
+
+    function showMessage(id, message, isError = false) {
+      const element = byId(id);
+      element.textContent = message;
+      element.hidden = !message;
+      element.dataset.error = String(isError);
+    }
+
+    function newId() {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+    }
+
+    async function request(url, options, timeout) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetch(url, {
+          credentials: "omit", redirect: "follow", ...options, signal: controller.signal
+        });
+        if (options.mode === "no-cors" && response.type === "opaque") return null;
+        if (!response.ok) throw new Error(transportError);
+        const result = await response.json();
+        if (!result || typeof result.ok !== "boolean") throw new Error(transportError);
+        return result;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // ContentService 重新導向在不同瀏覽器可能有跨網域限制，公開讀取可改用 JSONP。
+    function readWithCallback(url, timeout) {
+      return new Promise((resolve, reject) => {
+        const callback = "workshopResult_" + newId().replaceAll("-", "");
+        const script = document.createElement("script");
+        url.searchParams.set("callback", callback);
+        const timer = setTimeout(fail, timeout);
+
+        function finish() {
+          clearTimeout(timer);
+          script.remove();
+          delete window[callback];
+        }
+        function fail() {
+          finish();
+          reject(new Error(transportError));
+        }
+        window[callback] = (result) => {
+          if (!result || typeof result.ok !== "boolean") {
+            fail();
+            return;
+          }
+          finish();
+          resolve(result);
+        };
+        script.onerror = fail;
+        script.onload = () => { if (window[callback]) fail(); };
+        script.src = url.href;
+        document.head.append(script);
+      });
+    }
+
+    async function readGoogle(action, params = {}, timeout = 12000) {
+      const url = new URL(apiUrl);
+      url.search = new URLSearchParams({ action, ...params, _: String(Date.now()) }).toString();
+      try {
+        return await request(url.href, {}, timeout);
+      } catch {
+        return readWithCallback(url, timeout);
+      }
+    }
+
+    async function submitGoogle(payload) {
+      const options = {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      };
+      try {
+        return await request(apiUrl, options, 35000);
+      } catch {
+        // 先查回執，避免 Google 已寫入，但瀏覽器讀不到回覆時再存一筆。
+        const receipt = await readGoogle("receipt", { id: payload.id }, 7500).catch(() => null);
+        if (receipt?.ok && receipt.saved) return { ok: true, id: payload.id };
+        if (receipt?.ok) {
+          await request(apiUrl, { ...options, mode: "no-cors" }, 25000).catch(() => null);
+          const retry = await readGoogle("receipt", { id: payload.id }, 7500).catch(() => null);
+          if (retry?.ok && retry.saved) return { ok: true, id: payload.id };
+        }
+        throw new Error("目前無法確認作品是否送達。請保留此頁並重試，系統會確認同一筆上傳。");
+      }
+    }
+
+    async function makeJpeg(image, sizes, qualities, maxBytes) {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) throw new Error("這個瀏覽器無法處理圖片，請改用其他瀏覽器。");
+      for (const size of sizes) {
+        const ratio = Math.min(1, size / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        for (const quality of qualities) {
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+          if (blob?.type === "image/jpeg" && blob.size <= maxBytes) return blob;
+        }
+      }
+      throw new Error("這張圖片處理後仍太大，請縮小圖片再試。");
+    }
+
+    async function preparePicture(file) {
+      if (!FORMATS.has(file.type) && (file.type || !/\.(jpe?g|png|webp)$/i.test(file.name))) {
+        throw new Error("請選擇 JPG、PNG 或 WebP 圖片。");
+      }
+      if (file.size > MAX_SOURCE) throw new Error("請選擇 20 MB 以內的圖片。");
+      const url = URL.createObjectURL(file);
+      try {
+        const picture = new Image();
+        picture.src = url;
+        await picture.decode().catch(() => { throw new Error("這張圖片無法讀取，請換一張再試。"); });
+        if (!picture.naturalWidth || !picture.naturalHeight ||
+            picture.naturalWidth * picture.naturalHeight > 48000000) {
+          throw new Error("這張圖片的像素尺寸太大，請縮小後再試。");
+        }
+        const image = await makeJpeg(picture, [2560, 2048], [.93, .85, .75, .64], MAX_IMAGE);
+        const thumbnail = await makeJpeg(picture, [560, 420, 320], [.84, .72, .57], MAX_THUMB);
+        return { image, thumbnail, url: URL.createObjectURL(image), name: file.name };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function setPicture(picture) {
+      if (currentPhoto) URL.revokeObjectURL(currentPhoto.url);
+      currentPhoto = picture;
+      pending = null;
+      const preview = byId("image-preview");
+      if (picture) preview.src = picture.url;
+      else preview.removeAttribute("src");
+      byId("chosen-image").hidden = !picture;
+      byId("drop-inner").hidden = Boolean(picture);
+    }
+
+    async function selectPicture(file) {
+      if (!file || uploading) return;
+      const selected = ++selection;
+      preparation = true;
+      submitButton.disabled = true;
+      showMessage("form-error", "");
+      showMessage("image-feedback", "正在處理圖片…");
+      try {
+        const picture = await preparePicture(file);
+        if (selected !== selection) {
+          URL.revokeObjectURL(picture.url);
+          return;
+        }
+        const fromChooser = document.activeElement === byId("choose-file");
+        setPicture(picture);
+        showMessage("image-feedback", "已選擇 " + picture.name);
+        if (fromChooser) byId("change-file").focus();
+      } catch (error) {
+        if (selected === selection) showMessage("image-feedback", error.message, true);
+      } finally {
+        if (selected === selection) {
+          preparation = false;
+          submitButton.disabled = !apiUrl;
+        }
+      }
+    }
+
+    function base64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = () => reject(new Error("讀不到圖片，請重新選擇。"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function updateCount() {
+      byId("reflection-count").textContent = reflection.value.length.toLocaleString("zh-TW") + " / 1,200";
+    }
+
+    async function sendWork(event) {
+      event.preventDefault();
+      if (!apiUrl || uploading || preparation) return;
+      showMessage("form-error", "");
+      if (!currentPhoto) {
+        showMessage("form-error", "請先選擇一張活動圖片。", true);
+        byId("choose-file").focus();
+        return;
+      }
+      const fields = {
+        title: titleField.value.trim(),
+        author: byId("activity-author").value.trim(),
+        reflection: reflection.value.trim(),
+        publish: byId("publish").checked
+      };
+      if (!fields.title || !fields.reflection) {
+        const missing = fields.title ? reflection : titleField;
+        showMessage("form-error", fields.title ? "請填寫你的心得。" : "請填寫活動名稱。", true);
+        missing.focus();
+        return;
+      }
+      if (!fields.publish) return;
+      // 相同內容重試時沿用編號，避免重複登記。
+      const text = JSON.stringify(fields);
+      if (!pending || pending.text !== text) pending = { id: newId(), text };
+
+      uploading = true;
+      byId("form-fields").disabled = true;
+      submitButton.textContent = "正在上傳…";
+      showMessage("send-status", "正在上傳，請保留此頁。");
+      try {
+        const [image, thumbnail] = await Promise.all([base64(currentPhoto.image), base64(currentPhoto.thumbnail)]);
+        const result = await submitGoogle({ action: "submit", id: pending.id, ...fields, image, thumbnail });
+        if (!result.ok) throw new Error(result.message || "上傳時發生錯誤，請再試一次。");
+        if (result.id !== pending.id) throw new Error("無法確認上傳結果，請再試一次。");
+        form.reset();
+        setPicture(null);
+        updateCount();
+        showMessage("image-feedback", "");
+        form.hidden = true;
+        byId("success-copy").textContent = "「" + fields.title + "」已公開展示，可到作品牆查看。";
+        byId("success-card").hidden = false;
+        if (location.hash === "#gallery") void loadGallery(true);
+        else byId("success-heading").focus();
+      } catch (error) {
+        showMessage("form-error", error.message, true);
+      } finally {
+        uploading = false;
+        byId("form-fields").disabled = false;
+        submitButton.textContent = "上傳並公開";
+        showMessage("send-status", "");
+      }
+    }
+
+    function imageSource(data) {
+      return typeof data === "string" && data.startsWith("/9j/") && data.length <= 2133336
+        ? "data:image/jpeg;base64," + data : "";
+    }
+
+    function galleryEmpty(title, copy, link = false) {
+      byId("empty-title").textContent = title;
+      byId("empty-copy").textContent = copy;
+      byId("empty-link").hidden = !link;
+      byId("gallery-empty").hidden = false;
+    }
+
+    function makeCard(work) {
+      const item = document.createElement("article");
+      const button = document.createElement("button");
+      button.className = "work-card";
+      button.type = "button";
+      button.setAttribute("aria-label", "查看作品「" + work.title + "」");
+      const frame = document.createElement("span");
+      frame.className = "card-image";
+      const thumb = imageSource(work.thumbnail);
+      if (thumb) {
+        const image = document.createElement("img");
+        image.src = thumb;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        frame.append(image);
+      } else {
+        frame.textContent = "點選查看活動圖片";
+      }
+      const copy = document.createElement("span");
+      copy.className = "card-copy";
+      const parts = [["card-title", work.title], ["card-author", work.author], ["card-reflection", work.reflection]];
+      for (const [className, value] of parts) {
+        if (!value) continue;
+        const text = document.createElement("span");
+        text.className = className;
+        text.textContent = value;
+        copy.append(text);
+      }
+      const open = document.createElement("span");
+      open.className = "card-open";
+      open.textContent = "查看大圖與心得";
+      button.append(frame, copy, open);
+      button.addEventListener("click", () => void openWork(work));
+      item.append(button);
+      return item;
+    }
+
+    async function loadGallery(reset = false) {
+      if (galleryBusy) return;
+      const works = byId("works");
+      if (!apiUrl) {
+        galleryEmpty("作品牆預覽", "連接 Google 後，師資生上傳的活動圖片與心得會出現在這裡。");
+        byId("refresh-gallery").disabled = true;
+        return;
+      }
+      galleryBusy = true;
+      const cursor = reset ? null : galleryCursor;
+      byId("refresh-gallery").disabled = true;
+      byId("load-more").disabled = true;
+      byId("gallery-empty").hidden = true;
+      showMessage("gallery-summary", "正在讀取作品…");
+      try {
+        const result = await readGoogle("gallery", cursor ? { before: cursor } : {});
+        if (!result.ok || !Array.isArray(result.works)) throw new Error(result.message || transportError);
+        if (reset) works.replaceChildren();
+        works.append(...result.works.map(makeCard));
+        galleryCursor = result.next || null;
+        byId("more-row").hidden = !galleryCursor;
+        showMessage("gallery-summary", "共 " + result.total + " 件公開作品");
+        if (!works.childElementCount) galleryEmpty("還沒有公開作品", "完成上傳後，作品會出現在這裡。", true);
+      } catch (error) {
+        if (works.childElementCount) {
+          showMessage("gallery-summary", error.message, true);
+        } else {
+          showMessage("gallery-summary", "");
+          galleryEmpty("暫時無法載入作品", error.message);
+        }
+      } finally {
+        galleryBusy = false;
+        byId("refresh-gallery").disabled = false;
+        byId("load-more").disabled = !galleryCursor;
+      }
+    }
+
+    async function openWork(work) {
+      const viewing = ++activeWork;
+      byId("dialog-title").textContent = work.title;
+      byId("dialog-reflection").textContent = work.reflection;
+      showMessage("dialog-author", work.author);
+      showMessage("dialog-status", "正在載入清晰圖片…");
+      const image = byId("dialog-image");
+      image.alt = work.title + "的成果圖";
+      const preview = imageSource(work.thumbnail);
+      if (preview) image.src = preview;
+      else image.removeAttribute("src");
+      dialog.showModal();
+      try {
+        const result = await readGoogle("image", { id: work.id });
+        if (viewing !== activeWork || !dialog.open) return;
+        const source = imageSource(result.image);
+        if (!result.ok || !source) throw new Error(result.message || "暫時無法載入清晰圖片。");
+        image.src = source;
+        showMessage("dialog-status", "");
+      } catch (error) {
+        if (viewing === activeWork && dialog.open) showMessage("dialog-status", error.message, true);
+      }
+    }
+
+    function changeView() {
+      const gallery = location.hash === "#gallery";
+      byId("submit-view").hidden = gallery;
+      byId("gallery-view").hidden = !gallery;
+      byId("submit-nav").removeAttribute("aria-current");
+      byId("gallery-nav").removeAttribute("aria-current");
+      byId(gallery ? "gallery-nav" : "submit-nav").setAttribute("aria-current", "page");
+      document.title = (gallery ? "教學活動作品牆" : "上傳教學活動") + "｜AI 教學活動共創";
+      if (dialog.open) dialog.close();
+      if (gallery) void loadGallery(true);
+    }
+
+    for (const id of ["choose-file", "change-file"]) {
+      byId(id).addEventListener("click", () => fileInput.click());
+    }
+    fileInput.addEventListener("change", () => {
+      void selectPicture(fileInput.files[0]);
+      fileInput.value = "";
+    });
+    byId("remove-file").addEventListener("click", () => {
+      ++selection;
+      preparation = false;
+      submitButton.disabled = !apiUrl;
+      setPicture(null);
+      showMessage("image-feedback", "");
+      byId("choose-file").focus();
+    });
+    dropzone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      if (!uploading) dropzone.classList.add("dragging");
+    });
+    dropzone.addEventListener("dragleave", (event) => {
+      if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove("dragging");
+    });
+    dropzone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("dragging");
+      void selectPicture(event.dataTransfer.files[0]);
+    });
+    reflection.addEventListener("input", updateCount);
+    form.addEventListener("submit", sendWork);
+    byId("new-work").addEventListener("click", () => {
+      byId("success-card").hidden = true;
+      form.hidden = false;
+      byId("choose-file").focus();
+    });
+    byId("refresh-gallery").addEventListener("click", () => void loadGallery(true));
+    byId("load-more").addEventListener("click", () => void loadGallery());
+    byId("close-dialog").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    window.addEventListener("hashchange", () => {
+      window.scrollTo(0, 0);
+      changeView();
+    });
+    byId("setup-notice").hidden = Boolean(apiUrl);
+    if (!apiUrl && GOOGLE_WEB_APP_URL) {
+      byId("setup-notice").textContent = "Google 後台網址格式有誤。請使用 Apps Script 部署取得的 /exec 網址。";
+    }
+    submitButton.disabled = !apiUrl;
+    changeView();
+  </script>
+</body>
 </html>
